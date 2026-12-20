@@ -6,6 +6,10 @@
 --
 -- Each module is fetched from the repo and every `script.Parent.x` require is
 -- resolved against a faked instance tree, so the modules run unmodified.
+--
+-- Note: a raw.githubusercontent.com branch URL can serve a stale cached copy
+-- for a few minutes after a push. If a tab comes up empty, pin the commit:
+--   https://raw.githubusercontent.com/bevankeren/road-to-area-51/<sha>/R51Hub/loader.luau
 
 local BASE = "https://raw.githubusercontent.com/bevankeren/road-to-area-51/main/R51Hub/"
 
