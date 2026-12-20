@@ -1,0 +1,128 @@
+-- R51 Hub - standalone loader
+-- Loads the hub from the GitHub repo with a single loadstring when the folder
+-- is not on disk:
+--
+--   loadstring(game:HttpGet("https://raw.githubusercontent.com/bevankeren/road-to-area-51/main/R51Hub/loader.luau"))()
+--
+-- Each module is fetched from the repo and every `script.Parent.x` require is
+-- resolved against a faked instance tree, so the modules run unmodified.
+
+local BASE = "https://raw.githubusercontent.com/bevankeren/road-to-area-51/main/R51Hub/"
+
+local FILES = {
+	config = "config.luam",
+	["src.services"] = "src/services.luau",
+	["src.target"] = "src/target.luau",
+	["src.aim"] = "src/aim.luau",
+	["src.weapon"] = "src/weapon.luau",
+	["src.movement"] = "src/movement.luau",
+	["src.loot"] = "src/loot.luau",
+	["src.player"] = "src/player.luau",
+	["src.world"] = "src/world.luau",
+	["src.visuals"] = "src/visuals.luau",
+	["src.gui"] = "src/gui.luau",
+}
+
+local fetched = {}
+
+local function get(url)
+	if fetched[url] then
+		return fetched[url]
+	end
+
+	local ok, source = pcall(function()
+		return game:HttpGet(BASE .. url)
+	end)
+
+	if not ok or type(source) ~= "string" then
+		error("R51 loader: failed to fetch " .. url .. ": " .. tostring(source))
+	end
+
+	fetched[url] = source
+	return source
+end
+
+local cache = {}
+
+-- Faked instance node: child lookup by name, and `Parent` back-links.
+local function node(name)
+	local n = { Name = name, children = {} }
+	n.Parent = nil
+	return n
+end
+
+local function child(parentNode, name)
+	local existing = parentNode.children[name]
+	if existing then
+		return existing
+	end
+	local c = node(name)
+	c.Parent = parentNode
+	parentNode.children[name] = c
+	return c
+end
+
+-- The module path "src.gui" maps to R51Hub.src.gui
+local function pathNode(path)
+	local root = node("R51Hub")
+	local current = root
+	for part in string.gmatch(path, "[^%.]+") do
+		current = child(current, part)
+	end
+	return current
+end
+
+local function requireModule(path)
+	if cache[path] then
+		return cache[path]
+	end
+
+	local fileName = FILES[path]
+	if not fileName then
+		error("R51 loader: unknown module " .. path)
+	end
+
+	local source = get(fileName)
+	local fn, compileErr = loadstring(source, "R51Hub/" .. fileName)
+	if not fn then
+		error("R51 loader: compile failed for " .. path .. ": " .. tostring(compileErr))
+	end
+
+	-- build an env where `script` points at this module's fake node
+	local scriptNode = pathNode(path)
+	local env = setmetatable({
+		script = scriptNode,
+		require = function(target)
+			if type(target) ~= "table" then
+				return require(target)
+			end
+			local parts = {}
+			local n = target
+			while n and n.Name ~= "R51Hub" do
+				table.insert(parts, 1, n.Name)
+				n = n.Parent
+			end
+			return requireModule(table.concat(parts, "."))
+		end,
+	}, { __index = _G })
+
+	setfenv(fn, env)
+	local result = fn()
+	cache[path] = result
+	return result
+end
+
+local Config = requireModule("config")
+local Library = loadstring(game:HttpGet(Config.libraryUrl))()
+
+local build = requireModule("src.gui")
+local Window = build(Library)
+
+Library:OnUnload(function()
+	if Window then
+		Window:Destroy()
+	end
+end)
+
+getgenv().R51Library = Library
+return Library
