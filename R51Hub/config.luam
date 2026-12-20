@@ -1,0 +1,74 @@
+-- R51 Hub - config
+-- Everything tunable lives here. Feature modules read from this table.
+
+return {
+	-- Where the hub pulls itself from when it self-loads.
+	libraryUrl = "https://raw.githubusercontent.com/bevankeren/BeverlyLIB/main/Library.lua",
+
+	window = {
+		Title = "R51 Hub",
+		Version = "1.0",
+		TabLayout = "Top",
+		Footer = "road to area 51",
+		NotifySide = "Right",
+		Username = true,
+	},
+
+	-- Grab the game's own config tables for live knobs.
+	useGameConfig = true,
+
+	aim = {
+		-- Closest point of the target model to the camera ray.
+		hitPart = "Closest", -- Closest | Head | HumanoidRootPart | Torso
+		maxDistance = 100,
+		fov = 200,
+		smoothing = 0.18, -- 0 = snap
+		wallCheck = true, -- skip targets behind geometry
+		teamCheck = false, -- no teams in R51, kept for parity
+		modelRadius = 10, -- how far from a model's pivot to look for limbs
+	},
+
+	weapon = {
+		autoFire = false,
+		fireCooldown = 0.05, -- seconds between synthetic MouseButton1 events
+		infiniteAmmo = false,
+		noRecoil = false,
+		noSpread = false,
+		noCooldown = false,
+	},
+
+	movement = {
+		walkSpeed = 16,
+		jumpPower = 50,
+		enableJump = false,
+		noClip = false,
+		infiniteJump = false,
+		fly = false,
+		flySpeed = 60,
+	},
+
+	loot = {
+		range = 12.5, -- matches Grab.RANGE
+		assistDeg = 8, -- matches Grab.ASSIST_DEG
+		autoGrab = false,
+		grabCooldown = 0.25,
+	},
+
+	player = {
+		godmode = false,
+		healOn = false,
+	},
+
+	world = {
+		fullbright = false,
+		noFog = false,
+	},
+
+	visuals = {
+		esp = false,
+		espTracers = false,
+		espNames = true,
+		espDistance = true,
+		espRange = 500,
+	},
+}

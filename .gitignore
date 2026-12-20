@@ -1,0 +1,5 @@
+# ignore the generated Luau CLI test file
+R51Hub/test/.r51_gui_test.luau
+
+# Luau tooling downloads
+luau/
