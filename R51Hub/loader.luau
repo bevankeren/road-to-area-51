@@ -97,6 +97,39 @@ local function requireModule(path)
 	local scriptNode = pathNode(path)
 	local env = setmetatable({
 		script = scriptNode,
+		-- the executor injects these globals per script; a raw loadstring env
+		-- only inherits _G, so provide them explicitly
+		game = game,
+		workspace = workspace,
+		Enum = Enum,
+		Instance = Instance,
+		Vector2 = Vector2,
+		Vector3 = Vector3,
+		CFrame = CFrame,
+		Color3 = Color3,
+		UDim2 = UDim2,
+		UDim = UDim,
+		RaycastParams = RaycastParams,
+		OverlapParams = OverlapParams,
+		BrickColor = BrickColor,
+		NumberRange = NumberRange,
+		NumberSequence = NumberSequence,
+		ColorSequence = ColorSequence,
+		ColorSequenceKeypoint = ColorSequenceKeypoint,
+		NumberSequenceKeypoint = NumberSequenceKeypoint,
+		Rect = Rect,
+		TweenInfo = TweenInfo,
+		DateTime = DateTime,
+		Font = Font,
+		Random = Random,
+		PhysicalProperties = PhysicalProperties,
+		Faces = Faces,
+		Axes = Axes,
+		Ray = Ray,
+		Region3 = Region3,
+		Region3int16 = Region3int16,
+		Vector3int16 = Vector3int16,
+		Vector2int16 = Vector2int16,
 		require = function(target)
 			if type(target) ~= "table" then
 				return require(target)
