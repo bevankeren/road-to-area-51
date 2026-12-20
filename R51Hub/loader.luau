@@ -44,30 +44,35 @@ end
 
 local cache = {}
 
--- Faked instance node: child lookup by name, and `Parent` back-links.
-local function node(name)
+-- Faked instance node: any indexed child is created on demand, like a real
+-- instance tree, and `Parent` links back up. This is what makes
+-- `script.Parent.services` resolve to a node instead of nil.
+local function node(name, parent)
 	local n = { Name = name, children = {} }
-	n.Parent = nil
-	return n
+	rawset(n, "parent", parent)
+	return setmetatable(n, {
+		__index = function(self, key)
+			if key == "Parent" then
+				return rawget(self, "parent")
+			end
+			local existing = rawget(self, "children")[key]
+			if existing then
+				return existing
+			end
+			local created = node(key, self)
+			rawget(self, "children")[key] = created
+			return created
+		end,
+	})
 end
 
-local function child(parentNode, name)
-	local existing = parentNode.children[name]
-	if existing then
-		return existing
-	end
-	local c = node(name)
-	c.Parent = parentNode
-	parentNode.children[name] = c
-	return c
-end
+local root = node("R51Hub")
 
 -- The module path "src.gui" maps to R51Hub.src.gui
 local function pathNode(path)
-	local root = node("R51Hub")
 	local current = root
 	for part in string.gmatch(path, "[^%.]+") do
-		current = child(current, part)
+		current = current[part]
 	end
 	return current
 end
@@ -102,7 +107,11 @@ local function requireModule(path)
 				table.insert(parts, 1, n.Name)
 				n = n.Parent
 			end
-			return requireModule(table.concat(parts, "."))
+			local path = table.concat(parts, ".")
+			if FILES[path] then
+				return requireModule(path)
+			end
+			error("R51 loader: unknown module path " .. path)
 		end,
 	}, { __index = _G })
 
