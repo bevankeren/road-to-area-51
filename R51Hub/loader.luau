@@ -19,6 +19,7 @@ local FILES = {
 	["src.target"] = "src/target.luau",
 	["src.aim"] = "src/aim.luau",
 	["src.weapon"] = "src/weapon.luau",
+	["src.unlimitedammo"] = "src/unlimitedammo.luau",
 	["src.movement"] = "src/movement.luau",
 	["src.loot"] = "src/loot.luau",
 	["src.player"] = "src/player.luau",

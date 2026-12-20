@@ -1,6 +1,7 @@
 -- R51 Hub - visuals / ESP
--- Draws a Highlight + name tag + distance over every Damageable enemy.
--- Uses the same registry as aim, so what you see is what aim can hit.
+-- Draws a Highlight over every live Damageable enemy plus an optional name and
+-- distance tag. Uses the same registry aim uses, so what is drawn is what aim
+-- can hit. All UI objects live under one folder and are cleaned up on disable.
 
 local Services = require(script.Parent.services)
 local Target = require(script.Parent.target)
@@ -9,14 +10,13 @@ local Visuals = {}
 
 local state = {
 	esp = false,
-	espTracers = false,
 	espNames = true,
 	espDistance = true,
 	espRange = 500,
 }
 
 local folder
-local tracked = {} -- [model] = { highlight, billboard, label, tracer }
+local tracked = {}
 
 local function ensureFolder()
 	if folder and folder.Parent then
@@ -29,12 +29,13 @@ local function ensureFolder()
 	return folder
 end
 
-local function makeEntries(model)
-	if tracked[model] then
-		return tracked[model]
+local function makeEntry(model)
+	local entry = tracked[model]
+	if entry then
+		return entry
 	end
 
-	local entry = {}
+	entry = {}
 
 	local highlight = Instance.new("Highlight")
 	highlight.Name = "R51HubHL"
@@ -44,6 +45,7 @@ local function makeEntries(model)
 	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 	highlight.Adornee = model
 	highlight.Parent = folder
+	entry.highlight = highlight
 
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "R51HubTag"
@@ -52,6 +54,7 @@ local function makeEntries(model)
 	billboard.AlwaysOnTop = true
 	billboard.Adornee = model:FindFirstChild("Head") or model.PrimaryPart or model
 	billboard.Parent = folder
+	entry.billboard = billboard
 
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
@@ -62,10 +65,8 @@ local function makeEntries(model)
 	label.TextStrokeTransparency = 0.4
 	label.Text = model.Name
 	label.Parent = billboard
-
-	entry.highlight = highlight
-	entry.billboard = billboard
 	entry.label = label
+
 	tracked[model] = entry
 	return entry
 end
@@ -95,7 +96,7 @@ local function step()
 
 	ensureFolder()
 
-	local camera = Services.Camera
+	local cameraPosition = Services.Camera.CFrame.Position
 	local seen = {}
 
 	for _, entity in ipairs(Target.getEnemies()) do
@@ -107,14 +108,13 @@ local function step()
 			continue
 		end
 
-		local distance = (entity:GetPosition() - camera.CFrame.Position).Magnitude
+		local distance = (entity:GetPosition() - cameraPosition).Magnitude
 		if distance > state.espRange then
 			continue
 		end
 
 		seen[model] = true
-		local entry = makeEntries(model)
-
+		local entry = makeEntry(model)
 		entry.highlight.Enabled = true
 		entry.billboard.Enabled = state.espNames or state.espDistance
 
@@ -122,8 +122,10 @@ local function step()
 			entry.label.Text = string.format("%s  [%d]", model.Name, distance)
 		elseif state.espNames then
 			entry.label.Text = model.Name
-		else
+		elseif state.espDistance then
 			entry.label.Text = string.format("[%d]", distance)
+		else
+			entry.label.Text = ""
 		end
 	end
 
