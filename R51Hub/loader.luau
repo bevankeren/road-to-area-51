@@ -130,6 +130,28 @@ local function requireModule(path)
 		Region3int16 = Region3int16,
 		Vector3int16 = Vector3int16,
 		Vector2int16 = Vector2int16,
+		-- pure-Lua stdlib is not inherited by a fresh env either
+		string = string,
+		table = table,
+		math = math,
+		os = os,
+		task = task,
+		coroutine = coroutine,
+		utf8 = utf8,
+		bit32 = bit32,
+		buffer = buffer,
+		debug = debug,
+		typeof = typeof,
+		tick = tick,
+		time = time,
+		wait = wait,
+		delay = delay,
+		spawn = spawn,
+		warn = warn,
+		select = select,
+		tonumber = tonumber,
+		unpack = unpack,
+		newproxy = newproxy,
 		require = function(target)
 			if type(target) ~= "table" then
 				return require(target)
