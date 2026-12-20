@@ -182,6 +182,19 @@ local function requireModule(path)
 end
 
 local Config = requireModule("config")
+
+-- Re-exec safety: tear down the previous instance so repeated execs do not
+-- stack windows (each load used to leave another ObsidianOverlay behind).
+local previous = getgenv and getgenv().R51Library
+if previous then
+	pcall(function()
+		if previous.Unload then
+			previous:Unload()
+		end
+	end)
+	getgenv().R51Library = nil
+end
+
 local Library = loadstring(game:HttpGet(Config.libraryUrl))()
 
 local build = requireModule("src.gui")
